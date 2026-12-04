@@ -33,6 +33,8 @@ $apiRoutes = [
     '/cliente/api/invitados/' => 'cliente/api/invitados/index.php',
     '/cliente/api/fotos' => 'cliente/api/fotos/index.php',
     '/cliente/api/fotos/' => 'cliente/api/fotos/index.php',
+    '/webhook/mercadopago' => 'webhook/mercadopago.php',
+    '/webhook/mercadopago.php' => 'webhook/mercadopago.php',
 ];
 
 foreach ($apiRoutes as $route => $file) {
