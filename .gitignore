@@ -1,0 +1,44 @@
+# Dependencies
+vendor/
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Uploads (user generated content)
+public/uploads/
+!public/uploads/.gitkeep
+
+# Logs
+*.log
+storage/logs/
+
+# Cache
+var/cache/
+bootstrap/cache/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Testing
+phpunit.xml
+.coverage/
+htmlcov/
+
+# Railway
+.railway/
+
+# Node (if any frontend build)
+node_modules/
+npm-debug.log
+
+# Composer
+composer.phar

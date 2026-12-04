@@ -1,0 +1,33 @@
+<testsuites id="" name="" tests="10" failures="0" skipped="0" errors="0" time="22.488735000000002">
+<testsuite name="flows\04-editor-split-screen.spec.ts" timestamp="2026-12-04T17:49:43.434Z" hostname="chromium" tests="10" failures="0" skipped="0" time="73.735" errors="0">
+<testcase name="UI Funcional - Tests que SÍ funcionan › Home page carga correctamente" classname="flows\04-editor-split-screen.spec.ts" time="12.465">
+</testcase>
+<testcase name="UI Funcional - Tests que SÍ funcionan › Catálogo muestra plantillas" classname="flows\04-editor-split-screen.spec.ts" time="12.471">
+</testcase>
+<testcase name="UI Funcional - Tests que SÍ funcionan › Filtros categoría en UI" classname="flows\04-editor-split-screen.spec.ts" time="12.448">
+</testcase>
+<testcase name="UI Funcional - Tests que SÍ funcionan › Modal login se abre" classname="flows\04-editor-split-screen.spec.ts" time="12.511">
+<system-out>
+<![CDATA[Modal visible: [33mtrue[39m
+]]>
+</system-out>
+</testcase>
+<testcase name="UI Funcional - Tests que SÍ funcionan › Modal registro se abre" classname="flows\04-editor-split-screen.spec.ts" time="5.851">
+<system-out>
+<![CDATA[Modal visible after JS: [33mtrue[39m
+Register form visible: [33mtrue[39m
+]]>
+</system-out>
+</testcase>
+<testcase name="UI Funcional - Tests que SÍ funcionan › Navegación a panel cliente (sin auth)" classname="flows\04-editor-split-screen.spec.ts" time="3.813">
+</testcase>
+<testcase name="Responsive Design › Mobile viewport" classname="flows\04-editor-split-screen.spec.ts" time="3.966">
+</testcase>
+<testcase name="Responsive Design › Tablet viewport" classname="flows\04-editor-split-screen.spec.ts" time="4.96">
+</testcase>
+<testcase name="Accesibilidad Básica › Estructura semántica" classname="flows\04-editor-split-screen.spec.ts" time="2.496">
+</testcase>
+<testcase name="Accesibilidad Básica › Imágenes tienen alt" classname="flows\04-editor-split-screen.spec.ts" time="2.754">
+</testcase>
+</testsuite>
+</testsuites>

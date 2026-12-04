@@ -1,0 +1,29 @@
+{
+  "name": "invita-tests",
+  "version": "1.0.0",
+  "description": "Playwright test suite for sasinvitacion",
+  "scripts": {
+    "test": "playwright test",
+    "test:headed": "playwright test --headed",
+    "test:debug": "playwright test --debug",
+    "test:ui": "playwright test --ui",
+    "test:report": "playwright show-report",
+    "test:flows": "playwright test tests/flows",
+    "test:api": "playwright test tests/api",
+    "test:visual": "playwright test tests/visual",
+    "test:a11y": "playwright test tests/a11y",
+    "test:perf": "playwright test tests/performance",
+    "test:chromium": "playwright test --project=chromium",
+    "test:firefox": "playwright test --project=firefox",
+    "test:webkit": "playwright test --project=webkit",
+    "test:mobile": "playwright test --project=mobile-chrome --project=mobile-safari",
+    "install:browsers": "playwright install chromium firefox webkit",
+    "db:seed": "node -e \"require('./tests/fixtures/db-helpers').seedDatabase()\"",
+    "db:cleanup": "node -e \"require('./tests/fixtures/db-helpers').cleanupDatabase()\""
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.45.0",
+    "@axe-core/playwright": "^4.9.0",
+    "playwright": "^1.45.0"
+  }
+}
