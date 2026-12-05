@@ -80,8 +80,12 @@ class MercadoPagoService
         
         $parts = [];
         foreach (explode(',', $signature) as $part) {
+            $part = trim($part);
+            if (strpos($part, '=') === false) {
+                continue; // Skip malformed parts
+            }
             [$key, $value] = explode('=', $part, 2);
-            $parts[$key] = $value;
+            $parts[trim($key)] = trim($value);
         }
 
         if (!isset($parts['t'], $parts['v1'])) {
@@ -90,6 +94,11 @@ class MercadoPagoService
 
         $timestamp = $parts['t'];
         $receivedHash = $parts['v1'];
+
+        // Verificar que el timestamp sea numérico
+        if (!ctype_digit($timestamp)) {
+            return false;
+        }
 
         // Verificar que el timestamp no sea muy viejo (5 minutos)
         if (abs(time() - (int)$timestamp) > 300) {

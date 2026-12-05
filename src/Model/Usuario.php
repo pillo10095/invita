@@ -56,4 +56,9 @@ class Usuario
     {
         return $this->db->findAll('usuarios', 'rol = :role AND activo = 1', ['role' => $role]);
     }
+
+    public function isAdmin(): bool
+    {
+        return $this->rol === 'admin';
+    }
 }

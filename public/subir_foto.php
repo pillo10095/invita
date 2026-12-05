@@ -40,6 +40,23 @@ if (!$evento || !$evento['activo']) {
     exit('Evento no encontrado');
 }
 
+/**
+ * Validar que la URL de redirección sea segura (mismo dominio)
+ */
+function validateRedirect(string $redirect, string $fallback): string {
+    $allowedHosts = [$_ENV['APP_URL'] ?? 'http://localhost:8000'];
+    $parsed = parse_url($redirect);
+    if ($parsed && isset($parsed['host'])) {
+        foreach ($allowedHosts as $allowed) {
+            $allowedParsed = parse_url($allowed);
+            if ($parsed['host'] === $allowedParsed['host']) {
+                return $redirect;
+            }
+        }
+    }
+    return $fallback;
+}
+
 // Verificar si es POST (subida)
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // Verificar CSRF
@@ -52,7 +69,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!isset($_FILES['foto']) || $_FILES['foto']['error'] !== UPLOAD_ERR_OK) {
         $_SESSION['message'] = 'No se recibió archivo válido';
         $_SESSION['message_type'] = 'error';
-        header('Location: ' . $_SERVER['HTTP_REFERER'] ?? "/invitacion/{$slug}/{$token}");
+        $fallback = "/invitacion/{$slug}/{$token}";
+        header('Location: ' . validateRedirect($_SERVER['HTTP_REFERER'] ?? $fallback, $fallback));
         exit;
     }
 
@@ -115,8 +133,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 // GET - Mostrar formulario
-$csrfToken = bin2hex(random_bytes(32));
-$_SESSION['csrf_token'] = $csrfToken;
+// Solo generar CSRF token si no existe para evitar race condition en multi-tab
+if (empty($_SESSION['csrf_token'])) {
+    $csrfToken = bin2hex(random_bytes(32));
+    $_SESSION['csrf_token'] = $csrfToken;
+} else {
+    $csrfToken = $_SESSION['csrf_token'];
+}
 ?>
 <!DOCTYPE html>
 <html lang="es-MX">

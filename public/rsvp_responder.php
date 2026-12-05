@@ -14,23 +14,46 @@ $dotenv->load();
 use Invita\Model\Invitado;
 use Invita\Model\Evento;
 use Invita\Model\Database;
-use Invita\Model\Actividad; // Need to create this
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
     exit('Method not allowed');
 }
 
+/**
+ * Validar que la URL de redirección sea segura (mismo dominio)
+ */
+function validateRedirect(string $redirect): string {
+    $allowedHosts = [$_ENV['APP_URL'] ?? 'http://localhost:8000'];
+    $parsed = parse_url($redirect);
+    if ($parsed && isset($parsed['host'])) {
+        foreach ($allowedHosts as $allowed) {
+            $allowedParsed = parse_url($allowed);
+            if ($parsed['host'] === $allowedParsed['host']) {
+                return $redirect;
+            }
+        }
+    }
+    return '/';
+}
+
 $rsvpToken = $_POST['rsvp_token'] ?? '';
 $respuesta = $_POST['respuesta'] ?? '';
-$redirect = $_POST['redirect'] ?? '';
+$redirect = validateRedirect($_POST['redirect'] ?? '');
 $comentario = $_POST['comentario'] ?? '';
 $numAcompanantes = (int)($_POST['num_acompanantes'] ?? 0);
+
+// Validar num_acompanantes (TINYINT max 255)
+if ($numAcompanantes > 255) {
+    $numAcompanantes = 255;
+} elseif ($numAcompanantes < 0) {
+    $numAcompanantes = 0;
+}
 
 if (!$rsvpToken || !$respuesta) {
     $_SESSION['message'] = 'Datos inválidos';
     $_SESSION['message_type'] = 'error';
-    header('Location: ' . ($redirect ?: '/'));
+    header('Location: ' . $redirect);
     exit;
 }
 
@@ -38,7 +61,7 @@ $validResponses = ['confirmado', 'rechazado'];
 if (!in_array($respuesta, $validResponses)) {
     $_SESSION['message'] = 'Respuesta inválida';
     $_SESSION['message_type'] = 'error';
-    header('Location: ' . ($redirect ?: '/'));
+    header('Location: ' . $redirect);
     exit;
 }
 
@@ -52,7 +75,7 @@ $invitado = $invitadoModel->findByToken($rsvpToken);
 if (!$invitado) {
     $_SESSION['message'] = 'Enlace de invitación inválido';
     $_SESSION['message_type'] = 'error';
-    header('Location: ' . ($redirect ?: '/'));
+    header('Location: ' . $redirect);
     exit;
 }
 
@@ -61,7 +84,7 @@ $evento = $eventoModel->findById($invitado['evento_id']);
 if (!$evento || !$evento['activo']) {
     $_SESSION['message'] = 'Este evento ya no está disponible';
     $_SESSION['message_type'] = 'error';
-    header('Location: ' . ($redirect ?: '/'));
+    header('Location: ' . $redirect);
     exit;
 }
 
@@ -97,5 +120,5 @@ $_SESSION['message'] = $respuesta === 'confirmado'
     : 'Lamentamos que no puedas asistir. ¡Gracias por avisarnos!';
 $_SESSION['message_type'] = 'success';
 
-header('Location: ' . ($redirect ?: '/'));
+header('Location: ' . $redirect);
 exit;

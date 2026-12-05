@@ -19,35 +19,23 @@ class Actividad
 
     public function create(array $data): int
     {
-        $data['creado_en'] = $data['creado_en'] ?? date('Y-m-d H:i:s');
+        $data['creado_en'] = date('Y-m-d H:i:s');
+        
         return $this->db->insert('actividades', $data);
     }
 
-    public function findByEvento(int $eventoId, int $limit = 50): array
+    public function findByEvento(int $eventoId): array
     {
-        return $this->db->findAll('actividades', 'evento_id = :eid', ['eid' => $eventoId], 'creado_en DESC');
+        return $this->db->findAll('actividades', 'evento_id = :evento_id', ['evento_id' => $eventoId], 'creado_en DESC');
     }
 
-    public function findByInvitado(int $invitadoId, int $limit = 20): array
+    public function findByInvitado(int $invitadoId): array
     {
-        return $this->db->findAll('actividades', 'invitado_id = :iid', ['iid' => $invitadoId], 'creado_en DESC');
+        return $this->db->findAll('actividades', 'invitado_id = :invitado_id', ['invitado_id' => $invitadoId], 'creado_en DESC');
     }
 
-    public function getStats(int $eventoId): array
+    public function findByUsuario(int $usuarioId): array
     {
-        $total = $this->db->query(
-            'SELECT COUNT(*) as c FROM actividades WHERE evento_id = :eid',
-            ['eid' => $eventoId]
-        )[0]['c'] ?? 0;
-
-        $byType = $this->db->query(
-            'SELECT tipo_actividad, COUNT(*) as c FROM actividades WHERE evento_id = :eid GROUP BY tipo_actividad',
-            ['eid' => $eventoId]
-        );
-
-        return [
-            'total' => (int)$total,
-            'por_tipo' => $byType,
-        ];
+        return $this->db->findAll('actividades', 'usuario_id = :usuario_id', ['usuario_id' => $usuarioId], 'creado_en DESC');
     }
 }

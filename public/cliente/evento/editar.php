@@ -45,14 +45,36 @@ $message = '';
 $messageType = 'success';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    // Validar y sanitizar latitud/longitud
+    $latitud = $_POST['latitud'] ?? '';
+    $longitud = $_POST['longitud'] ?? '';
+    
+    $lat = null;
+    $lng = null;
+    if ($latitud !== '') {
+        $lat = filter_var($latitud, FILTER_VALIDATE_FLOAT);
+        if ($lat === false || $lat < -90 || $lat > 90) {
+            $message = 'Latitud inválida. Debe estar entre -90 y 90';
+            $messageType = 'error';
+        }
+    }
+    
+    if ($longitud !== '') {
+        $lng = filter_var($longitud, FILTER_VALIDATE_FLOAT);
+        if ($lng === false || $lng < -180 || $lng > 180) {
+            $message = 'Longitud inválida. Debe estar entre -180 y 180';
+            $messageType = 'error';
+        }
+    }
+    
     $data = [
         'titulo_evento' => trim($_POST['titulo_evento'] ?? ''),
         'descripcion' => trim($_POST['descripcion'] ?? ''),
         'fecha_evento' => $_POST['fecha_evento'] ?? '',
         'lugar' => trim($_POST['lugar'] ?? ''),
         'direccion' => trim($_POST['direccion'] ?? ''),
-        'latitud' => $_POST['latitud'] ?? null,
-        'longitud' => $_POST['longitud'] ?? null,
+        'latitud' => $lat,
+        'longitud' => $lng,
         'dress_code' => trim($_POST['dress_code'] ?? ''),
         'regalo_info' => trim($_POST['regalo_info'] ?? ''),
         'notas_adicionales' => trim($_POST['notas_adicionales'] ?? ''),
@@ -64,6 +86,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $message = 'Todos los campos obligatorios son requeridos';
         $messageType = 'error';
     } else {
+        // Validar que la plantilla existe y está activa
+        $plantilla = $plantillaModel->findById($data['plantilla_id']);
+        if (!$plantilla || !$plantilla['activo']) {
+            $message = 'La plantilla seleccionada no es válida';
+            $messageType = 'error';
+        }
+    }
+    
+    if (!isset($message)) {
         $success = $eventoModel->update($id, $data);
         if ($success) {
             $message = 'Evento actualizado correctamente';

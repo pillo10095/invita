@@ -59,6 +59,7 @@ $frontendRoutes = [
     '/invitacion.php' => 'invitacion.php',
     '/subir_foto.php' => 'subir_foto.php',
     '/crear_preferencia.php' => 'crear_preferencia.php',
+    '/logout.php' => 'logout.php',
     '/login.php' => 'login.php',
     '/registro.php' => 'registro.php',
 ];
@@ -96,11 +97,19 @@ if ($isFrontend) {
         // Normalize path separators for Windows
         $filePath = __DIR__ . DIRECTORY_SEPARATOR . ltrim($uri, '/');
         $filePath = str_replace('/', DIRECTORY_SEPARATOR, $filePath);
+        
+        // If it's a directory, try index.php
+        if (is_dir($filePath)) {
+            $filePath = $filePath . DIRECTORY_SEPARATOR . 'index.php';
+        }
+        
         if (file_exists($filePath) && pathinfo($filePath, PATHINFO_EXTENSION) === 'php') {
             require $filePath;
             exit;
         }
-        $file = 'index.php';
+        // Default to home page instead of non-existent index.php
+        header('Location: /');
+        exit;
     }
     require $file;
     exit;

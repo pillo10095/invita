@@ -19,6 +19,13 @@ use Invita\Model\Database;
 
 session_start();
 
+/**
+ * Formatear cantidad como moneda MXN
+ */
+function formatMXN(float $amount): string {
+    return '$' . number_format($amount, 2, '.', ',') . ' MXN';
+}
+
 // Verificar autenticación admin
 if (!isset($_SESSION['usuario_id']) || $_SESSION['usuario_rol'] !== 'admin') {
     header('Location: /admin/login.php');

@@ -54,7 +54,13 @@ async function runFullJourney() {
     await page.fill('input[name="email"]', 'admin@invitaciones.com');
     await page.fill('input[name="password"]', 'password');
     await page.click('button[type="submit"]');
-    await page.waitForTimeout(3000);
+    await page.waitForTimeout(5000);
+    
+    // Debug: check current URL and page content
+    console.log('After login URL:', page.url());
+    console.log('Page title:', await page.title());
+    const bodyText = await page.locator('body').innerText();
+    console.log('Body preview:', bodyText.substring(0, 200));
     
     // Check if redirected
     const redirected = page.url().includes('/admin/') || page.url().includes('/cliente/');

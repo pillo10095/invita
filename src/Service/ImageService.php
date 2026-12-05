@@ -118,10 +118,20 @@ class ImageService
     private function resizeAndConvert(string $sourcePath, string $destPath, string $extension): array
     {
         // Crear imagen desde archivo según tipo
+        $source = null;
+        $orientation = 1;
+        
         switch ($extension) {
             case 'jpg':
             case 'jpeg':
                 $source = @imagecreatefromjpeg($sourcePath);
+                // Leer orientación EXIF para JPEG
+                if ($source && function_exists('exif_read_data')) {
+                    $exif = @exif_read_data($sourcePath);
+                    if ($exif && isset($exif['Orientation'])) {
+                        $orientation = (int)$exif['Orientation'];
+                    }
+                }
                 break;
             case 'png':
                 $source = @imagecreatefrompng($sourcePath);
@@ -135,6 +145,11 @@ class ImageService
 
         if (!$source) {
             return ['success' => false, 'error' => 'No se pudo leer la imagen'];
+        }
+
+        // Corregir orientación EXIF para JPEG
+        if (($extension === 'jpg' || $extension === 'jpeg') && $orientation > 1) {
+            $source = $this->fixOrientation($source, $orientation);
         }
 
         // Obtener dimensiones originales
@@ -186,6 +201,31 @@ class ImageService
         }
 
         return ['success' => true, 'path' => $webpPath];
+    }
+
+    /**
+     * Corregir orientación EXIF
+     */
+    private function fixOrientation($image, int $orientation)
+    {
+        switch ($orientation) {
+            case 2:
+                return imageflip($image, IMG_FLIP_HORIZONTAL);
+            case 3:
+                return imagerotate($image, 180, 0);
+            case 4:
+                return imageflip($image, IMG_FLIP_VERTICAL);
+            case 5:
+                return imageflip(imagerotate($image, 90, 0), IMG_FLIP_HORIZONTAL);
+            case 6:
+                return imagerotate($image, 90, 0);
+            case 7:
+                return imageflip(imagerotate($image, -90, 0), IMG_FLIP_HORIZONTAL);
+            case 8:
+                return imagerotate($image, -90, 0);
+            default:
+                return $image;
+        }
     }
 
     /**

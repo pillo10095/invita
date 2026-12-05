@@ -15,7 +15,7 @@ use Invita\Service\MercadoPagoService;
 use Invita\Model\Orden;
 use Invita\Model\Evento;
 use Invita\Model\Database;
-use Invita\Model\Actividad; // Need to create this model
+use Invita\Model\Actividad;
 
 // Solo permitir POST
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {

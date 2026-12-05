@@ -33,24 +33,24 @@ try {
     $usuarioModel = new Usuario($db);
     $usuario = $usuarioModel->findByEmail($email);
     
-    if (!$usuario || !$usuario->verifyPassword($password)) {
+    if (!$usuario || !Usuario::verifyPassword($email, $password)) {
         http_response_code(401);
         echo json_encode(['ok' => false, 'error' => 'Credenciales inválidas']);
         exit;
     }
     
     session_regenerate_id(true);
-    $_SESSION['usuario_id'] = $usuario->id;
-    $_SESSION['usuario_rol'] = $usuario->rol;
-    $_SESSION['usuario_nombre'] = $usuario->nombre;
+    $_SESSION['usuario_id'] = $usuario['id'];
+    $_SESSION['usuario_rol'] = $usuario['rol'];
+    $_SESSION['usuario_nombre'] = $usuario['nombre'];
     
     echo json_encode([
         'ok' => true,
-        'redirect' => $usuario->isAdmin() ? '/admin/dashboard.php' : '/cliente/panel.php',
+        'redirect' => $usuario['rol'] === 'admin' ? '/admin/dashboard.php' : '/cliente/panel.php',
         'usuario' => [
-            'id' => $usuario->id,
-            'nombre' => $usuario->nombre,
-            'rol' => $usuario->rol,
+            'id' => $usuario['id'],
+            'nombre' => $usuario['nombre'],
+            'rol' => $usuario['rol'],
         ]
     ]);
     
