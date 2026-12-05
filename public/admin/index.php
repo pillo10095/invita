@@ -22,8 +22,8 @@ session_start();
 /**
  * Formatear cantidad como moneda MXN
  */
-function formatMXN(float $amount): string {
-    return '$' . number_format($amount, 2, '.', ',') . ' MXN';
+function formatMXN($amount): string {
+    return '$' . number_format((float)$amount, 2, '.', ',') . ' MXN';
 }
 
 // Verificar autenticación admin
